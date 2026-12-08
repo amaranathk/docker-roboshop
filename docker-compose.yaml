@@ -50,8 +50,6 @@ services:
     build: ./shipping
     image: amar1348/shipping:v1
     container_name: shipping
-    environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/shipping?allowPublicKeyRetrieval=true&useSSL=false"
     depends_on:
     - mysql
     - cart
