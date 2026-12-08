@@ -1,14 +1,50 @@
-FROM python:3
+FROM python:3.9.25-alpine3.21 AS builder
 WORKDIR /opt/server
-COPY *.ini /opt/server
-COPY *.py /opt/server/
-COPY *.txt /opt/server/
-ENV CART_HOST="cart" \ 
-    CART_PORT="8080" \ 
+# Build deps for uwsgi & friends
+RUN apk add --no-cache \
+    build-base \
+    linux-headers \
+    pcre-dev
+# Only requirements first for caching
+COPY requirements.txt .
+# Install into /install (just like you did)
+RUN pip3 install --prefix=/install -r requirements.txt
+
+
+FROM python:3.9.25-alpine3.21
+EXPOSE 8080
+WORKDIR /opt/server
+# Runtime deps only
+RUN apk add --no-cache pcre
+# Create non-root user
+RUN addgroup -S roboshop && adduser -S roboshop -G roboshop
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
+# Copy app files
+COPY --chown=roboshop:roboshop payment.ini *.py requirements.txt /opt/server/
+ENV CART_HOST="cart" \
+    CART_PORT="8080" \
     USER_HOST="user" \
     USER_PORT="8080" \
     AMQP_HOST="rabbitmq" \
     AMQP_USER="roboshop" \
     AMQP_PASS="roboshop123"
-RUN pip3 install -r requirements.txt
-CMD ["uwsgi", "--ini" , "payment.ini"]
+
+USER roboshop
+CMD ["uwsgi", "--ini", "payment.ini"]
+
+
+# FROM python:3
+# WORKDIR /opt/server
+# COPY *.ini /opt/server
+# COPY *.py /opt/server/
+# COPY *.txt /opt/server/
+# ENV CART_HOST="cart" \ 
+#     CART_PORT="8080" \ 
+#     USER_HOST="user" \
+#     USER_PORT="8080" \
+#     AMQP_HOST="rabbitmq" \
+#     AMQP_USER="roboshop" \
+#     AMQP_PASS="roboshop123"
+# RUN pip3 install -r requirements.txt
+# CMD ["uwsgi", "--ini" , "payment.ini"]
