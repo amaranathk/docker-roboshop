@@ -21,7 +21,7 @@ RUN addgroup -S roboshop && adduser -S roboshop -G roboshop
 # Copy installed packages from builder
 COPY --from=builder /install /usr/local
 # Copy app files
-COPY payment.ini *.py requirements.txt /opt/server/
+COPY *.ini *.py requirements.txt /opt/server/
 ENV CART_HOST="cart" \
     CART_PORT="8080" \
     USER_HOST="user" \
