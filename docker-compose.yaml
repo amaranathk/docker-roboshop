@@ -34,7 +34,7 @@ services:
       RABBITMQ_DEFAULT_PASS: roboshop123
   user:
     build: ./user
-    image: joindevops/user:v1
+    image: amar1348/user:v1
     container_name: user
     depends_on:
     - mongodb
