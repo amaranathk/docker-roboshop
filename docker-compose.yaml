@@ -3,13 +3,13 @@ services:
     build:
       context: ./catalogue
       dockerfile: Dockerfile
-    image: amar1348/catalogue:v1
+    image: joindevops/catalogue:v1
     container_name: catalogue
     depends_on:
     - mongodb
   mongodb:
     build: ./mongodb
-    image: amar1348/mongodb:v1
+    image: joindevops/mongodb:v1
     container_name: mongodb
     volumes:
     - mongodb:/data/db
@@ -20,7 +20,7 @@ services:
     - redis:/data
   mysql:
     build: ./mysql
-    image: amar1348/mysql:v1
+    image: joindevops/mysql:v1
     container_name: mysql
     volumes:
     - mysql:/var/lib/mysql
@@ -34,28 +34,28 @@ services:
       RABBITMQ_DEFAULT_PASS: roboshop123
   user:
     build: ./user
-    image: amar1348/user:v1
+    image: joindevops/user:v1
     container_name: user
     depends_on:
     - mongodb
     - redis
   cart:
     build: ./cart
-    image: amar1348/cart:v1
+    image: joindevops/cart:v1
     container_name: cart
     depends_on:
     - redis
     - catalogue
   shipping:
     build: ./shipping
-    image: amar1348/shipping:v1
+    image: joindevops/shipping:v1
     container_name: shipping
     depends_on:
     - mysql
     - cart
   payment:
     build: ./payment
-    image: amar1348/payment:v1
+    image: joindevops/payment:v1
     container_name: payment
     depends_on:
     - rabbitmq
@@ -63,7 +63,7 @@ services:
     - user
   frontend:
     build: ./frontend
-    image: amar1348/frontend:v1
+    image: joindevops/frontend:v1
     container_name: frontend
     ports:
     - "80:80"
